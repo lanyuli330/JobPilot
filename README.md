@@ -10,9 +10,8 @@
 4. **智能匹配** — CV → JD 双向匹配排序 + 理由（离线关键词打分；可选 LLM 增强理由）。
 5. **生成简历** — JD → CV 生成优化版（LLM；无 Key 走离线模板）。
 
-## 为什么不用扩展？
-服务端用用户提供的登录 cookie 调 BOSS 接口（`wapi/zpgeek/search/joblist.json` 列表、`job/detail.json?securityId=&lid=` 取 JD 正文 `postDescription`），
-浏览器端零安装。若 BOSS 触发风控（人机验证），提示改用「书签小工具」在已登录浏览器内采集 JSON 再导入。
+## 线上网站使用
+你可以通过这个链接来线上使用JobPilot：https://49acfd3edd554ba2ba065a15b85193cf.app.codebuddy.work/index.html
 
 ## 目录结构
 ```
