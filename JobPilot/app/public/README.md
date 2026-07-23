@@ -1,4 +1,4 @@
-# ResumeForge AI
+# JobPilot
 
 > 纯前端、多 Agent 的 AI 求职系统 —— 书签采集 · 简历解析 · 行情分析 · 混合匹配 · 防幻觉定制简历生成
 
