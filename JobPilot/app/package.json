@@ -1,0 +1,13 @@
+{
+  "name": "career-ops-web",
+  "version": "1.0.0",
+  "description": "career-ops 求职助手网站后端（接收 BOSS 油猴采集、查看岗位、生成简历）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

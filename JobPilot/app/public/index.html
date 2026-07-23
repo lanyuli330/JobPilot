@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>求职助手 · 工作台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa; color: #1f2733; }
+  header { background: #1f2430; color: #fff; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+  header .brand { font-size: 17px; padding: 14px 0; }
+  header .brand b { color: #3b82f6; }
+  header nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  header nav button { background: transparent; color: #cdd6e6; border: none; padding: 14px 12px; cursor: pointer; font-size: 14px; border-bottom: 2px solid transparent; }
+  header nav button.active { color: #fff; border-bottom-color: #3b82f6; }
+  header .gear { background: transparent; border: none; color: #cdd6e6; font-size: 18px; cursor: pointer; padding: 8px; }
+  .wrap { max-width: 1120px; margin: 18px auto; padding: 0 16px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .panel { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 16px; }
+  .panel p.tip { color: #6b7585; font-size: 13px; margin: 6px 0 14px; line-height: 1.6; }
+  label { font-size: 13px; color: #465063; display: block; margin: 10px 0 4px; }
+  textarea, input[type=text], input[type=password], select { width: 100%; padding: 9px 11px; border: 1px solid #d4dae3; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  textarea { min-height: 120px; resize: vertical; }
+  textarea.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 180px; }
+  button.primary { background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button.ghost { background: #eef2f7; color: #2b3442; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  .stat { font-size: 14px; color: #465063; }
+  .stat b { color: #3b82f6; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card .meta { color: #6b7585; font-size: 13px; margin-bottom: 6px; }
+  .card .meta span { margin-right: 10px; }
+  .card .salary { color: #e0532a; font-weight: 600; }
+  .card .jd { font-size: 13px; color: #444; max-height: 90px; overflow: hidden; position: relative; margin: 8px 0; white-space: pre-wrap; }
+  .card .jd.expanded { max-height: none; }
+  .card .actions { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 20px; background: #e7f6ec; color: #1f9d57; }
+  .badge.gray { background: #eef1f5; color: #6b7585; }
+  .badge.blue { background: #e7f0ff; color: #2563eb; }
+  .badge.new { background: #fff1e6; color: #e0532a; border: 1px solid #ffd2b8; font-weight: 600; }
+  .card .meta.time-meta { color: #8a94a6; font-size: 12px; margin-top: -2px; margin-bottom: 8px; }
+  .empty { text-align: center; color: #8a93a3; padding: 50px 20px; }
+  .empty a { color: #3b82f6; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1f2733; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 99; }
+  .toast.show { opacity: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { font-size: 12px; padding: 3px 9px; border-radius: 20px; background: #eef2f7; color: #2b3442; }
+  .chip.blue { background: #e7f0ff; color: #2563eb; }
+  .chip.green { background: #e7f6ec; color: #1f9d57; }
+  .match-item { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .match-item .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .match-score { font-size: 22px; font-weight: 700; min-width: 54px; text-align: right; }
+  .bar { height: 8px; background: #eef1f5; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .bar > i { display: block; height: 100%; background: #3b82f6; }
+  .reasons { font-size: 13px; color: #465063; margin: 6px 0; line-height: 1.6; }
+  .reasons .llm { background: #f8fafc; border-left: 3px solid #3b82f6; padding: 8px 10px; margin-top: 6px; border-radius: 4px; color: #334; }
+  .hidden { display: none !important; }
+  .progress { font-size: 13px; color: #2563eb; margin-top: 8px; }
+  .settings { position: fixed; top: 56px; right: 16px; background: #fff; border: 1px solid #d4dae3; border-radius: 12px; padding: 16px; width: 320px; box-shadow: 0 12px 40px rgba(0,0,0,.18); z-index: 50; }
+  pre.md { background: #0f1420; color: #d6e2f0; padding: 16px; border-radius: 10px; overflow: auto; max-height: 460px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+  .kv { font-size: 13px; color: #6b7585; }
+  a.link { color: #3b82f6; text-decoration: none; }
+  a.link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>求职助手</b> · 工作台</div>
+  <nav id="nav">
+    <button data-tab="crawl" class="active">采集</button>
+    <button data-tab="jobs">岗位库</button>
+    <button data-tab="cv">我的简历</button>
+    <button data-tab="match">智能匹配</button>
+    <button data-tab="gen">生成简历</button>
+    <button data-tab="greet">打招呼语</button>
+    <button data-tab="analysis">📊 数据分析</button>
+  </nav>
+  <button class="gear" id="gear" title="设置后端地址">⚙</button>
+</header>
+
+<div class="settings hidden" id="settings">
+  <h2 style="margin:0 0 8px;font-size:15px;">后端设置</h2>
+  <p class="tip">网站需要连接后端（<code>node server.js</code> 或部署到 Render/Railway）。同源访问留空；若前端与后端不同源（如本静态站点），填后端地址。</p>
+  <label>后端地址</label>
+  <input type="text" id="apiBase" placeholder="http://localhost:3000" />
+  <div style="margin-top:10px; display:flex; gap:8px;">
+    <button class="primary" id="saveBase">保存</button>
+    <button class="ghost" id="testBase">检测</button>
+  </div>
+  <div class="kv" id="baseStatus" style="margin-top:8px;"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- 采集 -->
+  <section class="tab active" id="tab-crawl">
+    <div class="panel" style="border-color:#3b82f6;background:#f4f8ff">
+      <h2>① 推荐：书签小工具采集（零扩展 / 零 F12 / 零安装）</h2>
+      <p class="tip"><b>BOSS 限制了 F12 也没关系。</b>只要你在登录态打开 BOSS，点一下收藏夹里的「求职助手采集」书签，它就在页面里自动带上你的登录态去抓岗位和 JD——<b>不需要复制 cookie、不需要开发者工具、不需要任何扩展</b>。<br>
+      设置方法见 <a class="link" href="/install.html" target="_blank">安装与部署页 · 方案 A</a>。采到后点书签面板的「下载JSON」，再到本页第 ② 步粘贴导入即可。</p>
+    </div>
+
+    <div class="panel">
+      <h2>② 服务端爬取（可选 · 需能获取 cookie）</h2>
+      <p class="tip">若希望数据自动推回网站并在看板展示，可在网站里粘贴一次你的 BOSS 登录 cookie，后端带 cookie 调 BOSS 接口抓岗位 + JD。<br>
+      <b>如何拿到 cookie：</b>登录 BOSS → 开发者工具（被限制 F12 时，用浏览器右上角 ⋮ →「更多工具」→「开发者工具」，或 <code>Ctrl+Shift+I</code>）→ Application → Cookies → <code>https://www.zhipin.com</code> → 把该域名下所有 cookie 的 <code>名称=值</code> 拼成一行（形如 <code>a=1; b=2; __zp_stoken__=xxx</code>）复制进来。也可在书签面板点「📋 复制登录Cookie」直接读取（非 HttpOnly 项）。</p>
+      <div class="row">
+        <div>
+          <label>城市</label>
+          <select id="city">
+            <option value="101270100" data-name="成都">成都</option>
+            <option value="101020100" data-name="上海">上海</option>
+            <option value="101010100" data-name="北京">北京</option>
+            <option value="101280100" data-name="广州">广州</option>
+            <option value="101280600" data-name="深圳">深圳</option>
+            <option value="101210100" data-name="杭州">杭州</option>
+            <option value="101200100" data-name="南京">南京</option>
+            <option value="101030100" data-name="武汉">武汉</option>
+            <option value="101110100" data-name="西安">西安</option>
+            <option value="101190400" data-name="苏州">苏州</option>
+          </select>
+        </div>
+        <div>
+          <label>每关键词翻页上限</label>
+          <input type="text" id="maxPages" value="3" />
+        </div>
+      </div>
+      <label>采集关键词（逗号分隔）</label>
+      <input type="text" id="queries" value="AI Agent, 大模型应用, AI应用, 后端开发" />
+      <label>BOSS Cookie（粘贴上面复制的一整行）</label>
+      <textarea id="cookie" class="code" placeholder="a=1; b=2; __zp_stoken__=xxx; ..."></textarea>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="primary" id="saveCookie">保存 Cookie 并开始爬取</button>
+        <button class="ghost" id="refreshStatus">刷新状态</button>
+      </div>
+      <div class="progress" id="crawlProgress"></div>
+      <div class="kv" id="crawlStatus"></div>
+    </div>
+
+    <div class="panel">
+      <h2>③ 兜底导入（书签小工具 / JSON）</h2>
+      <p class="tip">把书签小工具「下载JSON」得到的文件内容（或任意岗位 JSON 数组）粘贴到这里导入；服务端爬取被 BOSS 风控拦截时，这是最稳的通道。</p>
+      <textarea id="importJson" class="code" placeholder='[{"jobId":"xxx","title":"...","company":"...","city":"成都","salaryDesc":"15-25K","skills":["Python","RAG"],"jd":"...","url":"https://www.zhipin.com/job_detail/xxx.html"}]'></textarea>
+      <div style="margin-top:10px;"><button class="primary" id="importBtn">导入岗位（合并去重）</button></div>
+    </div>
+    <div class="panel">
+      <h2>数据可移植（导出 / 自动备份 / 恢复）</h2>
+      <p class="tip">一键导出<b>全部岗位（含完整 JD 正文）</b>为 JSON 文件，可随时在新浏览器 / 新设备恢复。开启「自动备份」后，每次岗位库变动会留存滚动快照（最多 3 份）并自动下载最新备份文件（节流 1 次/分钟，避免刷屏）。</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="primary" id="exportAllBtn">⤓ 导出全部（含 JD）</button>
+        <label style="margin:0; display:inline-flex; gap:6px; align-items:center;"><input type="checkbox" id="autoBackupChk" checked /> 自动备份</label>
+        <span class="kv" id="backupStatus">暂无备份</span>
+        <button class="ghost" id="downloadBackupBtn">下载最新备份</button>
+        <button class="ghost" id="restoreBackupBtn">恢复选中备份</button>
+        <select id="backupSel" style="width:auto;"><option value="">（无备份）</option></select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 岗位库 -->
+  <section class="tab" id="tab-jobs">
+    <div class="panel">
+      <div class="bar" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="kw" placeholder="搜索岗位 / 公司 / 技能" style="flex:1; min-width:180px;" />
+        <select id="cityFilter"><option value="">全部城市</option></select>
+        <button class="primary" id="jobsRefresh">刷新</button>
+        <button class="ghost" id="jobsClear" title="清空本地岗位库，用于重新采集全新数据">🗑 清空岗位库</button>
+        <a class="ghost" href="#tab-match" id="goMatch" style="text-decoration:none; display:inline-block; line-height:36px;">用我的简历匹配 →</a>
+        <button class="ghost" id="goTop20">📊 依简历推荐 TOP20</button>
+      </div>
+      <div class="stat" id="jobsStat">加载中…</div>
+      <div class="grid" id="jobsGrid" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- 我的简历 -->
+  <section class="tab" id="tab-cv">
+    <div class="panel">
+      <h2>我的简历（CV）</h2>
+      <p class="tip">粘贴你的简历全文，点「<b>用 AI 解析简历</b>」可让 DeepSeek 抽取技能 / 期望城市 / 求职意向 / 年限 / 学历 / 亮点（结构化画像，供智能匹配与打招呼语使用）；不填 Key 也能用离线关键词解析。</p>
+      <textarea id="cvText" placeholder="粘贴简历全文…"></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button class="primary" id="saveCv">保存简历</button>
+        <button class="ghost" id="parseCv">🔍 用 AI 解析简历</button>
+        <span class="kv" id="cvSaved" style="align-self:center;"></span>
+        <span class="kv" id="parseStatus" style="align-self:center;"></span>
+      </div>
+      <div id="cvProfile" style="margin-top:12px;"></div>
+    </div>
+    <div class="panel">
+      <h2>DeepSeek API Key（用于 AI 解析 / 生成）</h2>
+      <p class="tip">简历 AI 解析、打招呼语生成由 DeepSeek 直接调用（<a class="link" href="https://platform.deepseek.com/api_keys" target="_blank">获取 Key</a>），仅保存在你浏览器本地，不依赖后端。不填则使用离线关键词解析与模板兜底。</p>
+      <input type="password" id="dsKey" placeholder="sk-..." />
+      <div style="margin-top:8px; display:flex; gap:10px; align-items:center;">
+        <label style="margin:0;">默认模型</label>
+        <select id="dsModel" style="width:auto;">
+          <option value="deepseek-chat">deepseek-chat（推荐·快）</option>
+          <option value="deepseek-reasoner">deepseek-reasoner（推理更强）</option>
+        </select>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:10px;">
+        <button class="primary" id="saveKey">保存 Key</button>
+        <span class="kv" id="keyStatus" style="align-self:center;"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 智能匹配 -->
+  <section class="tab" id="tab-match">
+    <div class="panel">
+      <h2>CV → JD 智能匹配</h2>
+      <p class="tip">根据「我的简历」画像（AI 解析或关键词），对所有岗位按匹配度排序。可勾选用 DeepSeek 生成自然语言匹配理由。</p>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <button class="primary" id="runMatch">根据我的简历找岗位</button>
+        <label style="margin:0; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="enhance" style="width:auto;" /> 用 LLM 生成匹配理由</label>
+        <select id="matchTop" style="width:auto;"><option value="20">Top 20</option><option value="50">Top 50</option><option value="100">全部</option></select>
+      </div>
+      <div id="matchList" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- 生成简历 -->
+  <section class="tab" id="tab-gen">
+    <div class="panel">
+      <h2>JD → CV 生成优化简历</h2>
+      <p class="tip">选择岗位，基于你的简历生成突出匹配点的优化版简历（Markdown）。<b>无需后端即可离线生成</b>；若配置 DeepSeek Key，则走 AI 生成更自然的版本。从「智能匹配」进入时会自动带入匹配到的技能。</p>
+      <div class="row">
+        <div>
+          <label>目标岗位</label>
+          <select id="genJob"></select>
+        </div>
+        <div>
+          <label>模型</label>
+          <select id="genModel">
+            <option value="deepseek-chat">deepseek-chat（推荐·快）</option>
+            <option value="deepseek-reasoner">deepseek-reasoner（推理更强）</option>
+          </select>
+        </div>
+      </div>
+      <div id="genJdPreview"></div>
+      <div style="margin-top:12px;"><button class="primary" id="genBtn">生成优化简历</button></div>
+      <div id="genOut" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- 打招呼语 -->
+  <section class="tab" id="tab-greet">
+    <div class="panel">
+      <h2>JD → 打招呼语 / 回答模板</h2>
+      <p class="tip">选择已采集的 BOSS 岗位，AI 读取<b>岗位 JD + 你的简历画像</b>，生成可直接粘贴到 BOSS「立即沟通」的<b>打招呼语</b>与常见<b>筛选问题回答模板</b>。已配置 DeepSeek Key 时走 AI（专业、不编造）；未配置则用离线模板。点「复制」即可贴到 BOSS。</p>
+      <div class="row">
+        <div>
+          <label>目标岗位</label>
+          <select id="greetJob"></select>
+        </div>
+        <div>
+          <label>模型</label>
+          <select id="greetModel">
+            <option value="deepseek-chat">deepseek-chat（推荐·快）</option>
+            <option value="deepseek-reasoner">deepseek-reasoner（推理更强）</option>
+          </select>
+        </div>
+        <div>
+          <label>风格</label>
+          <select id="greetStyle">
+            <option value="简短">简短（≤50字，优先用）</option>
+            <option value="标准" selected>标准（≤100字）</option>
+            <option value="详细">详细（≤200字）</option>
+          </select>
+        </div>
+      </div>
+      <div id="greetJdPreview"></div>
+      <div style="margin-top:12px;"><button class="primary" id="greetBtn">生成打招呼语</button></div>
+      <div id="greetOut" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- 数据分析 -->
+  <section class="tab" id="tab-analysis">
+    <div class="panel">
+      <h2>📊 岗位数据分析</h2>
+      <p class="tip">对你已采集的岗位做薪资 / 技能 / 经验 / 学历的统计分析，并对比<b>高薪档与低薪档的差异</b>。薪资已自动归一（K 与 万、月 / 年 统一折算为「K/月」），单位不再混淆。</p>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="primary" id="runAnalysis">重新分析</button>
+        <span class="kv" id="analysisMeta"></span>
+      </div>
+      <div id="analysisOut"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);align-items:center;justify-content:center;">
+  <div style="background:#1b2030;color:#e8edf6;border:1px solid #2c3240;border-radius:12px;max-width:360px;width:86%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.5);">
+    <div id="confirmMsg" style="font-size:14px;line-height:1.6;white-space:pre-wrap;margin-bottom:18px;"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button id="confirmCancel" style="background:#2a3142;color:#cdd5e3;border:1px solid #3a4252;border-radius:8px;padding:8px 16px;cursor:pointer;">取消</button>
+      <button id="confirmOk" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;">确定清空</button>
+    </div>
+  </div>
+</div>
+
+<script src="lib-front.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+function apiBase() { return localStorage.getItem('bossApiBase') || ''; }
+function api(path, opts) {
+  const base = apiBase();
+  const url = base ? (base.replace(/\/$/, '') + path) : path;
+  return fetch(url, opts);
+}
+// 安全解析 JSON：后端没返回 JSON（如线上纯前端版把请求转发给自己返回了 HTML）时，
+// 给出人话提示，而不是把原始 SyntaxError 抛给用户。
+async function safeJson(res, label) {
+  const ct = (res.headers && res.headers.get && res.headers.get('content-type')) || '';
+  if (!res.ok) {
+    let msg = (label || '请求') + '失败 (HTTP ' + res.status + ')';
+    try { const t = await res.text(); if (t) msg += '：' + t.slice(0, 120); } catch (e) {}
+    throw new Error(msg);
+  }
+  if (ct.indexOf('application/json') === -1) {
+    const t = await res.text();
+    if (t.indexOf('<!DOCTYPE') !== -1 || t.indexOf('<html') !== -1) {
+      throw new Error('后端未返回 JSON，收到的是网页。说明当前地址没有后端：' +
+        '① 线上版是纯前端，不支持「服务端 Cookie 爬取」，请改用书签小工具（方案A，无需 Cookie）；' +
+        '② 若想用服务端爬取，请在本机运行 `node server.js` 并把 ⚙ 里的后端地址设为 http://localhost:3000。');
+    }
+    throw new Error('后端返回的不是 JSON：' + t.slice(0, 120));
+  }
+  return res.json();
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2400); }
+function esc(s) { return (s == null ? '' : String(s)).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// 页面内确认弹窗：替代原生 confirm()，避免云托管/iframe 场景下被静默拦截导致清空悄悄跳过
+function confirmDialog(msg) {
+  return new Promise((resolve) => {
+    const m = $('#confirmModal'), t = $('#confirmMsg');
+    if (!m || !t) { resolve(window.confirm ? window.confirm(msg) : true); return; }
+    t.textContent = msg; m.style.display = 'flex';
+    const ok = $('#confirmOk'), cancel = $('#confirmCancel');
+    const done = (v) => { m.style.display = 'none'; ok.onclick = cancel.onclick = null; resolve(v); };
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+  });
+}
+function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+
+// ───────── 本地岗位库 / 简历（纯前端闭环：书签 postMessage 推回，无需后端）─────────
+const LOCAL_JOBS_KEY = 'bossLocalJobs';
+const LOCAL_CV_KEY = 'bossLocalCv';
+const LOCAL_DS_KEY = 'bossLocalDsKey';
+const LOCAL_PROFILE_KEY = 'bossLocalProfile';
+function loadLocalJobs(){ try { return JSON.parse(localStorage.getItem(LOCAL_JOBS_KEY) || '[]'); } catch(e){ return []; } }
+function saveLocalJobs(arr){ try { localStorage.setItem(LOCAL_JOBS_KEY, JSON.stringify(arr)); } catch(e){} }
+function mergeIntoLocal(jobs){
+  const map = new Map(loadLocalJobs().map(j => [j.jobId || j.url, j]));
+  let added = 0, updated = 0;
+  for (const j of (jobs || [])) {
+    const k = j.jobId || j.url; if (!k) continue;
+    if (map.has(k)) { map.set(k, Object.assign({}, map.get(k), j)); updated++; }
+    else { map.set(k, j); added++; }
+  }
+  saveLocalJobs([...map.values()]);
+  autoBackup();
+  return { added, updated, total: map.size };
+}
+// ─── 数据可移植：自动备份 + 导出（含完整 JD）───
+const LOCAL_BACKUPS_KEY = 'bossJobsBackups';
+const LOCAL_BACKUP_ON = 'bossJobsAutoBackupOn';
+const BACKUP_KEEP = 3;
+let lastAutoDownloadTs = 0;
+function getBackups(){ try { return JSON.parse(localStorage.getItem(LOCAL_BACKUPS_KEY) || '[]'); } catch(e){ return []; } }
+function downloadJobsFile(jobs, auto){
+  const stamp = new Date(), p = n => (n < 10 ? '0' : '') + n;
+  const name = 'career-ops-jobs-' + stamp.getFullYear() + p(stamp.getMonth()+1) + p(stamp.getDate()) + '-' + p(stamp.getHours()) + p(stamp.getMinutes()) + (auto ? '-auto' : '') + '.json';
+  const payload = { __careerOpsExport: true, version: 1, exportedAt: stamp.toISOString(), count: jobs.length, jobs };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function autoBackup(){
+  try {
+    if (localStorage.getItem(LOCAL_BACKUP_ON) === '0') return;
+    const jobs = loadLocalJobs();
+    const snaps = getBackups();
+    snaps.push({ ts: Date.now(), count: jobs.length, jobs });
+    while (snaps.length > BACKUP_KEEP) snaps.shift();
+    try { localStorage.setItem(LOCAL_BACKUPS_KEY, JSON.stringify(snaps)); }
+    catch (e) { snaps.length = Math.min(snaps.length, 1); try { localStorage.setItem(LOCAL_BACKUPS_KEY, JSON.stringify(snaps)); } catch (_) {} }
+    updateBackupStatus();
+    const now = Date.now();
+    if (now - lastAutoDownloadTs >= 60000) { lastAutoDownloadTs = now; try { downloadJobsFile(jobs, true); } catch (_) {} }
+  } catch (e) { console.warn('autoBackup failed', e); }
+}
+function updateBackupStatus(){
+  const el = document.getElementById('backupStatus');
+  if (el) {
+    const snaps = getBackups();
+    el.textContent = snaps.length ? ('上次备份 ' + fmtTime(new Date(snaps[snaps.length-1].ts)) + ' · 共 ' + snaps[snaps.length-1].count + ' 岗 · 留存 ' + snaps.length + '/' + BACKUP_KEEP) : '暂无备份';
+  }
+  const sel = document.getElementById('backupSel');
+  if (sel) sel.innerHTML = getBackups().map((s, i) => '<option value="' + i + '">' + fmtTime(new Date(s.ts)) + ' · ' + s.count + ' 岗</option>').join('') || '<option value="">（无备份）</option>';
+}
+async function getAllJobs(){
+  let backend = [];
+  if (apiBase()) {
+    try { const r = await api('/api/jobs'); const d = await safeJson(r, '拉取岗位'); backend = d.jobs || []; }
+    catch (e) { console.warn('后端岗位拉取失败，仅显示本地岗位：', e.message); backend = []; }
+  }
+  const local = loadLocalJobs();
+  const map = new Map();
+  for (const j of backend) { const k = j.jobId || j.url; if (k) map.set(k, j); }
+  for (const j of local) { const k = j.jobId || j.url; if (k) map.set(k, Object.assign({}, map.get(k), j)); }
+  return [...map.values()];
+}
+// 接收书签小工具推送（postMessage，绕开 BOSS 的 CSP 限制）
+// 设固定窗口名：书签用 window.open(地址,'bossRadarWB') 时会复用「你已手动打开的」工作台标签，
+// 而不是再开一个你看不见的新标签（这是之前推回失败的主因）。
+try { window.name = 'bossRadarWB'; } catch (e) {}
+// 记下书签窗口引用，用于「清空」时反向通知书签端一并清空（跨域用 postMessage，无需共享存储）
+let lastBookmarkSource = null;
+function clearLocalJobsStore() {
+  autoBackup(); // 清空前先留一份快照（含自动下载），便于反悔恢复
+  localStorage.removeItem(LOCAL_JOBS_KEY);
+  if (apiBase()) { try { api('/api/jobs/clear', { method: 'POST' }); } catch (e) {} }
+  loadJobs();
+}
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || d.__bossRadar !== true) return;
+  if (d.type === 'clearLocal') { clearLocalJobsStore(); toast('🗑 已清空工作台岗位库'); return; }
+  if (d.type !== 'jobs' || !Array.isArray(d.jobs)) return;
+  lastBookmarkSource = e.source || lastBookmarkSource;
+  const merged = mergeIntoLocal(d.jobs);
+  toast('📥 书签推送 ' + d.jobs.length + ' 个岗位（新增 ' + merged.added + ' / 更新 ' + merged.updated + '）');
+  if (apiBase()) {
+    api('/api/ingest/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d.jobs) })
+      .then(r => r.json()).then(r => { if (r && r.ok) toast('已同步到后端，共 ' + r.total + ' 岗'); }).catch(() => {});
+  }
+  if (e.source && e.source.postMessage) { try { e.source.postMessage({ __bossRadar: true, type: 'ack', count: d.jobs.length }, e.origin || '*'); } catch (_) {} }
+  if ($('#tab-jobs').classList.contains('active')) loadJobs();
+});
+// 纯前端匹配（无后端时）：用 BossRadarLib 的画像抽取 + CV→JD 强打分（与后端同源逻辑）
+function localMatch(top){
+  const cv = localStorage.getItem(LOCAL_CV_KEY) || '';
+  if (!cv.trim()) return { ok:false, error:'请先到「我的简历」粘贴并保存简历' };
+  const profile = getProfile();
+  const jobs = loadLocalJobs();
+  if (!jobs.length) return { ok:false, error:'本地还没有岗位，请先用书签采集或导入。' };
+  const scored = BossRadarLib.scoreJobsAgainstCV(jobs, profile).slice(0, top);
+  return { ok:true, matches: scored };
+}
+// 匹配上下文：岗位ID → {matched, score, reasons}，从匹配结果进入生成时复用
+const MATCH_CTX = {};
+function bindGenButtons(){
+  $('#matchList').querySelectorAll('[data-gen]').forEach(b => b.onclick = () => {
+    $('#genJob').value = b.getAttribute('data-gen');
+    $$('#nav button').forEach(x => x.classList.remove('active'));
+    $('#nav button[data-tab="gen"]').classList.add('active');
+    $$('.tab').forEach(t => t.classList.remove('active'));
+    $('#tab-gen').classList.add('active'); fillGenJobs();
+  });
+}
+
+// 标签页切换
+$$('#nav button').forEach(b => b.onclick = () => {
+  $$('#nav button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  $$('.tab').forEach(t => t.classList.remove('active'));
+  $('#tab-' + b.dataset.tab).classList.add('active');
+  if (b.dataset.tab === 'jobs') loadJobs();
+  if (b.dataset.tab === 'cv') loadCv();
+  if (b.dataset.tab === 'gen') fillGenJobs();
+  if (b.dataset.tab === 'greet') fillGreetJobs();
+  if (b.dataset.tab === 'analysis') runAnalysis();
+});
+
+// 设置
+$('#gear').onclick = () => $('#settings').classList.toggle('hidden');
+$('#saveBase').onclick = () => { localStorage.setItem('bossApiBase', $('#apiBase').value.trim()); toast('后端地址已保存'); };
+$('#testBase').onclick = async () => {
+  try { const r = await api('/api/health'); const d = await r.json(); $('#baseStatus').textContent = '✅ 连接成功，岗位 ' + d.jobs + ' 个'; }
+  catch (e) { $('#baseStatus').textContent = '❌ 无法连接：' + e + '（请确认后端已启动或地址正确）'; }
+};
+$('#apiBase').value = apiBase();
+
+// ───────── 采集 ─────────
+async function refreshCrawlStatus() {
+  try {
+    const [r1, r2] = await Promise.all([api('/api/crawl/status'), api('/api/health')]);
+    const d = await r1.json();
+    const h = await r2.json();
+    const st = d.state || {};
+    let s = `cookie: ${d.hasCookie ? '已保存(' + esc(d.cityName) + ')' : '未保存'} ｜ 岗位总数: ${h.jobs || 0}`;
+    if (st.running) s += ` ｜ 爬取中…[${esc(st.phase)}] 已发现 ${st.found}`;
+    else if (st.done && st.error) s += ` ｜ 上次: 失败(${esc(st.error)})`;
+    else if (st.done) s += ` ｜ 上次: 完成(${st.found} 岗, ${st.jdDone} 含JD)`;
+    $('#crawlStatus').textContent = s;
+  } catch (e) { $('#crawlStatus').textContent = '状态获取失败：' + e; }
+}
+$('#refreshStatus').onclick = refreshCrawlStatus;
+
+$('#saveCookie').onclick = async () => {
+  const cookie = $('#cookie').value.trim();
+  if (!cookie) { toast('请先粘贴 BOSS cookie'); return; }
+  const cityOpt = $('#city').selectedOptions[0];
+  const queries = $('#queries').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+  const maxPages = parseInt($('#maxPages').value, 10) || 3;
+  $('#crawlProgress').textContent = '正在保存并启动爬取…';
+  try {
+    const r = await api('/api/crawl/cookie', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookie, cityCode: cityOpt.value, cityName: cityOpt.dataset.name, queries }) });
+    const d = await safeJson(r, '保存 Cookie');
+    if (!d.ok) { toast('保存失败：' + (d.error || '')); return; }
+    const r2 = await api('/api/crawl/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ queries, maxPages }) });
+    const d2 = await safeJson(r2, '启动爬取');
+    if (!d2.ok && !d2.started) { toast('启动失败：' + (d2.error || '')); return; }
+    toast('爬取已启动，正在抓取…');
+    pollCrawl();
+  } catch (e) { $('#crawlProgress').textContent = '错误：' + e.message; }
+};
+let pollTimer = null;
+function pollCrawl() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const r = await api('/api/crawl/progress'); const st = await r.json();
+      if (st.running) { $('#crawlProgress').textContent = `爬取中…[${st.phase}] 已发现 ${st.found} 个岗位`; }
+      else {
+        clearInterval(pollTimer);
+        if (st.error) $('#crawlProgress').textContent = '⚠️ ' + st.error + (st.hint ? ' ｜ ' + st.hint : '') + (st.found ? `（已保存 ${st.found} 个）` : '');
+        else $('#crawlProgress').textContent = `✅ 爬取完成：共 ${st.found} 个岗位，其中 ${st.jdDone} 个含 JD。`;
+        refreshCrawlStatus(); loadJobs();
+      }
+    } catch (e) { clearInterval(pollTimer); $('#crawlProgress').textContent = '轮询失败：' + e; }
+  }, 1500);
+}
+
+$('#importBtn').onclick = async () => {
+  const raw = $('#importJson').value.trim();
+  if (!raw) { toast('请粘贴岗位 JSON'); return; }
+  let parsed; try { parsed = JSON.parse(raw); } catch (e) { toast('JSON 解析失败'); return; }
+  let arr = Array.isArray(parsed) ? parsed : (parsed && parsed.jobs && Array.isArray(parsed.jobs) ? parsed.jobs : [parsed]);
+  try {
+    if (apiBase()) { try { await api('/api/ingest/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(arr) }); } catch (_) {} }
+    const res = mergeIntoLocal(arr);
+    toast(`导入完成：新增 ${res.added} / 更新 ${res.updated}（共 ${res.total} 岗，已自动备份）`);
+    loadJobs();
+  } catch (e) { const res = mergeIntoLocal(arr); toast(`已存入本地：新增 ${res.added} / 更新 ${res.updated}`); loadJobs(); }
+};
+
+// ─── 数据可移植 handlers ───
+$('#exportAllBtn').onclick = () => { getAllJobs().then(jobs => { downloadJobsFile(jobs, false); toast('已导出 ' + jobs.length + ' 个岗位（含完整 JD）'); }); };
+$('#downloadBackupBtn').onclick = () => { const s = getBackups(); if (!s.length) { toast('暂无备份'); return; } downloadJobsFile(s[s.length - 1].jobs, false); toast('已下载最新备份'); };
+$('#restoreBackupBtn').onclick = async () => {
+  const s = getBackups(); const idx = parseInt($('#backupSel').value, 10);
+  if (!s.length || isNaN(idx) || !s[idx]) { toast('没有可恢复的备份'); return; }
+  const snap = s[idx];
+  const ok = await confirmDialog('恢复该备份（' + fmtTime(new Date(snap.ts)) + '，' + snap.count + ' 岗）？\n将以「合并去重」方式并入当前岗位库，不会删除现有岗位。');
+  if (!ok) return;
+  const res = mergeIntoLocal(snap.jobs);
+  toast('已合并备份：新增 ' + res.added + ' / 更新 ' + res.updated);
+  loadJobs();
+};
+$('#autoBackupChk').onchange = () => { localStorage.setItem(LOCAL_BACKUP_ON, $('#autoBackupChk').checked ? '1' : '0'); toast($('#autoBackupChk').checked ? '自动备份已开启' : '自动备份已关闭'); updateBackupStatus(); };
+(function initPortability(){ try { $('#autoBackupChk').checked = (localStorage.getItem(LOCAL_BACKUP_ON) !== '0'); } catch (_) {} updateBackupStatus(); })();
+// ───────── 岗位库 ─────────
+async function loadJobs() {
+  const kw = $('#kw').value.trim().toLowerCase();
+  const city = $('#cityFilter').value;
+  let jobs = await getAllJobs();
+  // 按「爬取/更新时间」倒序：最新采集或最近有更新的岗位排在最前，方便调试辨认新数据
+  jobs = jobs.slice().sort((a, b) => {
+    const ta = new Date(a.lastSeen || a.capturedAt || 0).getTime() || 0;
+    const tb = new Date(b.lastSeen || b.capturedAt || 0).getTime() || 0;
+    return tb - ta;
+  });
+  if (kw) jobs = jobs.filter(j => ((j.title || '') + ' ' + (j.company || '')).toLowerCase().includes(kw));
+  if (city) jobs = jobs.filter(j => (j.city || '') === city);
+  $('#jobsStat').innerHTML = `共 <b>${jobs.length}</b> 个岗位` + (apiBase() ? '' : ' <span class="kv">（本地模式，连接后端后可匹配/生成）</span>');
+  const sel = $('#cityFilter');
+  const cities = [...new Set(jobs.map(j => j.city).filter(Boolean))].sort();
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">全部城市</option>' + cities.map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  const grid = $('#jobsGrid');
+  if (!jobs.length) {
+    grid.innerHTML = `<div class="empty">还没有岗位。<br/>① 打开本页的书签采集面板 → ② 在登录态 BOSS 页面点书签「开始采集」→ 数据会自动推回这里；<br/>或点「下载JSON / 复制全部」后到此页粘贴导入；或在「采集」页粘贴 cookie 服务端爬取。</div>`; return;
+  }
+  grid.innerHTML = jobs.map(j => jobCard(j)).join('');
+  grid.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { b.closest('.card').querySelector('.jd').classList.toggle('expanded'); b.textContent = b.textContent === '展开 JD ▾' ? '收起 JD ▴' : '展开 JD ▾'; });
+  grid.querySelectorAll('[data-gen]').forEach(b => b.onclick = () => { $('#genJob').value = b.getAttribute('data-gen'); $$('#nav button').forEach(x => x.classList.remove('active')); $('#nav button[data-tab="gen"]').classList.add('active'); $$('.tab').forEach(t => t.classList.remove('active')); $('#tab-gen').classList.add('active'); fillGenJobs(); });
+  grid.querySelectorAll('[data-greet]').forEach(b => b.onclick = () => { $('#greetJob').value = b.getAttribute('data-greet'); $$('#nav button').forEach(x => x.classList.remove('active')); $('#nav button[data-tab="greet"]').classList.add('active'); $$('.tab').forEach(t => t.classList.remove('active')); $('#tab-greet').classList.add('active'); fillGreetJobs(); });
+}
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const p = n => (n < 10 ? '0' : '') + n;
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function jobCard(j) {
+  const jd = (j.jd || '').trim();
+  const jdText = jd.length >= 50 ? jd : '(暂无 JD 正文)';
+  const gen = j.generated ? '<span class="badge">已生成</span>' : '';
+  const hasJd = jd.length >= 50;
+  const jdBadge = hasJd ? '<span class="badge blue">有JD</span>' : '';
+  // 爬取时间（capturedAt）+ 10 分钟内标「🆕 新爬取」
+  const cap = j.capturedAt ? new Date(j.capturedAt) : null;
+  const isNew = cap && (Date.now() - cap.getTime()) < 10 * 60 * 1000;
+  const newBadge = isNew ? '<span class="badge new">🆕 新爬取</span>' : '';
+  const capStr = cap ? fmtTime(j.capturedAt) : '—';
+  let updStr = '';
+  if (j.lastSeen && cap) {
+    const diff = new Date(j.lastSeen).getTime() - cap.getTime();
+    if (diff > 60000) updStr = ' · 更新 ' + fmtTime(j.lastSeen);
+  }
+  return `<div class="card">
+    <h3>${esc(j.title)} ${gen} ${jdBadge} ${newBadge}</h3>
+    <div class="meta"><span>${esc(j.company || '—')}</span><span>${esc(j.city || '')}${j.district ? '·' + esc(j.district) : ''}</span><span class="salary">${esc(j.salaryDesc || (j.salaryMin ? j.salaryMin + '-' + j.salaryMax : ''))}</span></div>
+    <div class="meta time-meta"><span>🕒 爬取 ${capStr}${updStr}</span></div>
+    <div class="jd">${esc(jdText)}</div>
+    <div class="actions">
+      <button class="ghost" data-toggle>展开 JD ▾</button>
+      <a class="ghost" href="${esc(j.url || '#')}" target="_blank" rel="noopener">BOSS ↗</a>
+      <button class="primary" data-greet="${esc(j.jobId)}">打招呼语</button>
+      <button class="primary" data-gen="${esc(j.jobId)}">生成简历</button>
+    </div>
+  </div>`;
+}
+$('#jobsRefresh').onclick = loadJobs;
+$('#jobsClear').onclick = async () => {
+  const cnt = loadLocalJobs().length;
+  const ok = await confirmDialog(`确定清空岗位库（约 ${cnt} 个）？\n将删除所有已采集/导入的岗位，用于重新采集全新数据。\n\n此操作同时会清空书签端采集库（若 BOSS 页书签已打开），确保下次采集是全新数据。`);
+  if (!ok) return;
+  clearLocalJobsStore();
+  // 反向通知书签端（在 BOSS 页）一并清空它的采集库，避免下次采集又把旧岗推回
+  if (lastBookmarkSource && lastBookmarkSource.postMessage) {
+    try { lastBookmarkSource.postMessage({ __bossRadar: true, type: 'clearLocal' }, '*'); } catch (_) {}
+  }
+  toast('🗑 已清空工作台岗位库' + (lastBookmarkSource ? '（书签端已同步清空）' : '（书签端未连接，请到 BOSS 页点书签「🗑清空库」）'));
+};
+$('#kw').oninput = debounce(loadJobs, 350);
+$('#cityFilter').onchange = loadJobs;
+$('#goMatch').onclick = (e) => { e.preventDefault(); $$('#nav button').forEach(x => x.classList.remove('active')); $('#nav button[data-tab="match"]').classList.add('active'); $$('.tab').forEach(t => t.classList.remove('active')); $('#tab-match').classList.add('active'); $('#runMatch').click(); };
+$('#goTop20').onclick = (e) => { e.preventDefault(); $$('#nav button').forEach(x => x.classList.remove('active')); $('#nav button[data-tab="match"]').classList.add('active'); $$('.tab').forEach(t => t.classList.remove('active')); $('#tab-match').classList.add('active'); $('#matchTop').value = '20'; $('#runMatch').click(); };
+
+// ───────── 我的简历 ─────────
+async function loadCv() {
+  try {
+    const r = await api('/api/cv'); const d = await r.json();
+    if (d.text) $('#cvText').value = d.text;
+    renderProfile(d.profile);
+  } catch (e) { /* 后端不可用，尝试本地 */ }
+  if (!$('#cvText').value.trim()) {
+    const local = localStorage.getItem(LOCAL_CV_KEY) || '';
+    if (local) { $('#cvText').value = local; renderProfile({}); }
+  }
+  // key 状态：优先显示后端状态；无后端时回退到本地保存的 DeepSeek Key
+  try { const r = await api('/api/llm/key'); const d = await r.json(); $('#keyStatus').textContent = d.hasKey ? '已保存 Key: ' + d.masked : '未配置 Key'; } catch (e) {}
+  const localKey = localStorage.getItem(LOCAL_DS_KEY) || '';
+  if (localKey && !$('#dsKey').value.trim()) $('#dsKey').value = localKey;
+  if (localKey && !apiBase()) $('#keyStatus').textContent = '已保存到浏览器本地（前端直连 DeepSeek 可用）';
+}
+function renderProfile(p) {
+  if (!p) { $('#cvProfile').innerHTML = ''; return; }
+  const skillChips = (p.skills || []).map(s => `<span class="chip blue">${esc(s)}</span>`).join('');
+  const cityChips = (p.cities || []).map(s => `<span class="chip green">${esc(s)}</span>`).join('');
+  const roleChips = (p.roles || []).map(s => `<span class="chip">${esc(s)}</span>`).join('');
+  const extra = [];
+  if (p.experienceYears != null) extra.push(`<div class="kv" style="margin-top:6px;">工作年限</div><div class="chips"><span class="chip">${esc(String(p.experienceYears))} 年</span></div>`);
+  if (p.education) extra.push(`<div class="kv" style="margin-top:6px;">学历</div><div class="chips"><span class="chip">${esc(p.education)}</span></div>`);
+  if (p.highlights && p.highlights.length) extra.push(`<div class="kv" style="margin-top:6px;">亮点</div><div class="chips">${p.highlights.map(h => `<span class="chip">${esc(h)}</span>`).join('')}</div>`);
+  $('#cvProfile').innerHTML = `<div class="kv">已解析画像（${p.parsedBy === 'agent' ? '🤖 AI 解析' : '🔤 关键词'}）：</div>
+    <div class="kv" style="margin-top:4px;">技能</div><div class="chips">${skillChips || '<span class="chip">（未识别到）</span>'}</div>
+    <div class="kv" style="margin-top:6px;">期望城市</div><div class="chips">${cityChips || '<span class="chip">不限</span>'}</div>
+    <div class="kv" style="margin-top:6px;">求职意向</div><div class="chips">${roleChips || '<span class="chip">（未识别）</span>'}</div>${extra.join('')}`;
+}
+$('#saveCv').onclick = async () => {
+  const text = $('#cvText').value.trim();
+  if (!text) { toast('请粘贴简历内容'); return; }
+  try { localStorage.setItem(LOCAL_CV_KEY, text); } catch (e) {}
+  try {
+    const r = await api('/api/cv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+    const d = await r.json();
+    if (d.ok) { $('#cvSaved').textContent = '✅ 已保存'; renderProfile(d.profile); toast('简历已保存'); }
+    else toast('已存到本地（后端不可用）');
+  } catch (e) { $('#cvSaved').textContent = '✅ 已存本地'; toast('已存到本地（后端不可用）'); }
+  // 若已配 DeepSeek Key，保存后自动用 AI 重新解析画像（非阻塞，失败静默回退）
+  const k = localStorage.getItem(LOCAL_DS_KEY) || '';
+  if (k) {
+    parseResumeAgent(text).then(p => { if (p) { try { localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(p)); } catch (e) {} renderProfile(p); } }).catch(() => {});
+  }
+};
+$('#parseCv').onclick = async () => {
+  const cv = $('#cvText').value.trim();
+  if (!cv) { toast('请先粘贴简历'); return; }
+  const key = localStorage.getItem(LOCAL_DS_KEY) || '';
+  if (!key) { toast('请先在下方填写 DeepSeek Key 并保存'); return; }
+  $('#parseStatus').textContent = '🤖 AI 解析中…';
+  try {
+    const p = await parseResumeAgent(cv);
+    if (!p) { $('#parseStatus').textContent = '解析失败（已回退关键词）'; return; }
+    localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(p));
+    renderProfile(p);
+    $('#parseStatus').textContent = '✅ 已用 AI 解析';
+    toast('简历已用 AI 解析');
+  } catch (e) { $('#parseStatus').textContent = '解析失败：' + e.message; toast('AI 解析失败：' + e.message); }
+};
+$('#saveKey').onclick = async () => {
+  const key = $('#dsKey').value.trim();
+  if (!key) { toast('请输入 Key'); return; }
+  // 纯前端部署（无后端）也必须把 Key 存到浏览器本地，前端才能直连 DeepSeek 生成内容
+  try { localStorage.setItem(LOCAL_DS_KEY, key); } catch (e) {}
+  if (apiBase()) {
+    try {
+      const r = await api('/api/llm/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) });
+      const d = await r.json();
+      if (d.ok) { $('#keyStatus').textContent = '已保存到本地 + 后端: ' + d.masked; toast('Key 已保存'); return; }
+    } catch (e) {}
+  }
+  $('#keyStatus').textContent = '已保存到浏览器本地（前端直连 DeepSeek 可用）';
+  toast('Key 已保存到本地');
+};
+
+// ───────── 智能匹配 ─────────
+$('#runMatch').onclick = async () => {
+  const enhance = $('#enhance').checked;
+  const top = parseInt($('#matchTop').value, 10) || 20;
+  $('#matchList').innerHTML = '<div class="kv">匹配中…</div>';
+  if (!apiBase()) {
+    const res = localMatch(top);
+    if (!res.ok) { $('#matchList').innerHTML = '<div class="empty">' + esc(res.error) + '</div>'; return; }
+    if (!res.matches.length) { $('#matchList').innerHTML = '<div class="empty">本地还没有岗位，请先用书签采集或导入。</div>'; return; }
+    $('#matchList').innerHTML = res.matches.map(m => matchItem(m)).join('');
+    bindGenButtons();
+    if (enhance) { await enrichMatchesWithLLM(res.matches, top); }
+    return;
+  }
+  try {
+    const r = await api('/api/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ top, enhance }) });
+    const d = await safeJson(r, '智能匹配');
+    if (!d.ok) { $('#matchList').innerHTML = '<div class="empty">' + esc(d.error || '匹配失败') + '</div>'; return; }
+    if (!d.matches.length) { $('#matchList').innerHTML = '<div class="empty">没有可匹配的岗位，请先采集岗位并保存简历。</div>'; return; }
+    $('#matchList').innerHTML = d.matches.map(m => matchItem(m)).join('');
+    bindGenButtons();
+  } catch (e) { $('#matchList').innerHTML = '<div class="empty">匹配失败：' + esc(e.message || e) + '</div>'; }
+};
+function matchItem(m) {
+  const j = m.job; MATCH_CTX[j.jobId] = { matched: m.matched, score: m.score, reasons: m.reasons };
+  const sc = m.score;
+  const color = sc >= 60 ? '#1f9d57' : (sc >= 35 ? '#e0892a' : '#9aa3b2');
+  const reasons = (m.reasons || []).map(r => `<div>• ${esc(r)}</div>`).join('');
+  const llm = m.llmReason ? `<div class="llm">${esc(m.llmReason)}</div>` : '';
+  return `<div class="match-item">
+    <div class="top">
+      <div><b>${esc(j.title)}</b> · ${esc(j.company || '')}<br><span class="kv">${esc(j.city || '')} ｜ ${esc(j.salaryDesc || '')}</span></div>
+      <div class="match-score" style="color:${color}">${sc}</div>
+    </div>
+    <div class="bar"><i style="width:${sc}%;background:${color}"></i></div>
+    <div class="reasons">${reasons}${llm}</div>
+    <div class="actions" style="display:flex;gap:8px;margin-top:6px;">
+      <button class="primary" data-gen="${esc(j.jobId)}">生成优化简历</button>
+      <a class="ghost" href="${esc(j.url || '#')}" target="_blank" rel="noopener">BOSS ↗</a>
+    </div>
+  </div>`;
+}
+
+// ───────── 生成简历 ─────────
+async function fillGenJobs() {
+  try {
+    const jobs = await getAllJobs();
+    // 有 JD 的岗位优先排在前面，方便「基于真实 JD 生成」
+    const hasJd = (j) => ((j.jd || '').trim().length > 0);
+    const withJd = jobs.filter(hasJd);
+    const withoutJd = jobs.filter(j => !hasJd(j));
+    const ordered = [...withJd, ...withoutJd];
+    const sel = $('#genJob');
+    const cur = sel.value;
+    sel.innerHTML = ordered.map(j => {
+      const ok = hasJd(j);
+      return `<option value="${esc(j.jobId)}">${esc(j.title)} @ ${esc(j.company || '')} (${esc(j.city || '')})${ok ? ' ✓JD' : ' · 无JD'}</option>`;
+    }).join('');
+    if (cur && ordered.some(j => j.jobId === cur)) sel.value = cur;
+    updateGenJdPreview();
+  } catch (e) { /* ignore */ }
+}
+// 选岗位时实时预览该岗位 JD 状态（已有 / 暂无），提醒用户生成依据
+async function updateGenJdPreview() {
+  const id = $('#genJob').value;
+  const box = $('#genJdPreview');
+  if (!id) { box.innerHTML = ''; return; }
+  const jobs = await getAllJobs();
+  const job = jobs.find(j => j.jobId === id);
+  if (!job) { box.innerHTML = ''; return; }
+  const jd = (job.jd || '').trim();
+  const ok = jd.length > 0;
+  box.innerHTML = `<div style="margin-top:10px; padding:10px 12px; border:1px solid ${ok ? '#bfe3c9' : '#f0d9b5'}; border-radius:8px; background:${ok ? '#f4fbf6' : '#fffaf0'};">
+    <div class="kv">将基于该岗位生成：<b>${esc(job.title)}</b> @ ${esc(job.company || '')} ｜ JD 状态：<span class="${ok ? 'badge' : 'badge gray'}">${ok ? '✓ 已有 JD（' + jd.length + ' 字）' : '⚠ 暂无 JD'}</span></div>
+    ${ok
+      ? '<div class="jd" style="max-height:130px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-size:12.5px;color:#445;">' + esc(jd.slice(0, 600)) + (jd.length > 600 ? ' …（已截断）' : '') + '</div>'
+      : '<div class="kv" style="margin-top:6px;">该岗位没有 JD 正文，生成只能基于标题与技能标签，贴合度有限。建议：到 BOSS 打开该岗位详情页 → 点书签面板「抓取本页 JD」补全后再生成。</div>'}
+  </div>`;
+}
+$('#genBtn').onclick = async () => {
+  const id = $('#genJob').value;
+  if (!id) { toast('请先选择岗位'); return; }
+  const model = $('#genModel').value;
+  $('#genOut').innerHTML = '<div class="kv">生成中…</div>';
+  try {
+    const jobs = await getAllJobs();
+    const job = jobs.find(j => j.jobId === id);
+    if (!job) { $('#genOut').innerHTML = '<div class="empty">未找到该岗位，请重新导入/采集。</div>'; return; }
+    const hasJd = ((job.jd || '').trim().length > 0);
+    if (!hasJd) toast('⚠ 该岗位暂无 JD，仅按标题/技能生成，建议补全 JD 后再生成更贴合');
+    let cvText = localStorage.getItem(LOCAL_CV_KEY) || '';
+    if (!cvText.trim() && apiBase()) { try { const r = await api('/api/cv'); const d = await r.json(); cvText = d.text || ''; } catch (e) {} }
+    if (!cvText.trim()) { $('#genOut').innerHTML = '<div class="empty">请先到「我的简历」粘贴并保存简历。</div>'; return; }
+    const profile = getProfile();
+    const ctx = MATCH_CTX[id] || {};
+    const matched = ctx.matched || [];
+    // ① 已配置 DeepSeek Key → 走 AI 直接生成（纯前端可用，与打招呼语同通路）
+    let md = null, usedLLM = false, src = '';
+    const dsKey = localStorage.getItem(LOCAL_DS_KEY) || '';
+    if (dsKey) {
+      try {
+        md = await generateCvWithLLM(job, profile, matched, cvText, model);
+        usedLLM = true; src = 'DeepSeek';
+      } catch (e) { if (dsKey) toast('DeepSeek 生成失败，已用离线模板兜底：' + e.message); }
+    }
+    // ② 无 Key 或 AI 失败 → 离线模板（基于真实 JD 重组，不编造）
+    if (!md) { md = BossRadarLib.generateTailoredCv(cvText, job, profile, matched); usedLLM = false; src = '离线'; }
+    renderGenOut(md, usedLLM, src, job, hasJd);
+  } catch (e) { $('#genOut').innerHTML = '<div class="empty">生成失败：' + esc(e) + '</div>'; }
+};
+$('#genJob').addEventListener('change', updateGenJdPreview);
+function renderGenOut(md, usedLLM, src, job, basedOnJd) {
+  const fname = 'boss-' + (job.jobId || 'cv') + '-cv.md';
+  const jdTag = basedOnJd ? '<span class="badge">✓ 基于真实 JD</span>' : '<span class="badge gray">⚠ 仅基于标题/技能</span>';
+  $('#genOut').innerHTML = `<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+      <button class="ghost" id="copyMd">复制</button>
+      <button class="ghost" id="dlMd">下载 .md</button>
+      <span class="kv" style="align-self:center;">${usedLLM ? '已用 LLM 生成' : '离线模板生成'} · 来源：${esc(src)} · ${jdTag} · ${esc(fname)}</span>
+    </div><pre class="md" id="mdView">${esc(md)}</pre>`;
+  $('#copyMd').onclick = () => { navigator.clipboard.writeText(md); toast('已复制'); };
+  $('#dlMd').onclick = () => { const blob = new Blob([md], { type: 'text/markdown' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); };
+}
+
+// ───────── 打招呼语 / 回答模板 ─────────
+// 浏览器内直连 DeepSeek（纯前端可用，无需后端）：用本地保存的 DeepSeek Key 直接调 chat/completions
+async function callDeepSeek(model, system, user, opts) {
+  opts = opts || {};
+  const temperature = (opts.temperature != null) ? opts.temperature : 0.7;
+  const maxTokens = opts.maxTokens || 1200;
+  const key = localStorage.getItem(LOCAL_DS_KEY) || '';
+  if (!key) throw new Error('未配置 DeepSeek Key');
+  const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+    body: JSON.stringify({ model: model || 'deepseek-chat', messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: temperature, max_tokens: maxTokens })
+  });
+  if (!res.ok) { let m = 'DeepSeek 请求失败 (HTTP ' + res.status + ')'; try { const t = await res.text(); if (t) m += '：' + t.slice(0, 200); } catch (e) {} throw new Error(m); }
+  const d = await res.json();
+  const text = (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '';
+  if (!text) throw new Error('DeepSeek 返回内容为空');
+  return text;
+}
+// 宽松 JSON 解析：剥 ```json``` 代码块、截取首个 { 到末个 }，失败返回 null（不抛错）
+function parseLooseJson(s) {
+  if (!s) return null;
+  let t = String(s).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a >= 0 && b > a) t = t.slice(a, b + 1);
+  try { return JSON.parse(t); } catch (e) { return null; }
+}
+// 抽取一段文本里的技能集合（基于 SKILL_DICT，返回小写集合）
+function skillSetOf(text) {
+  try { return new Set((BossRadarLib.extractProfile(text || '').skills || []).map(s => String(s).toLowerCase())); }
+  catch (e) { return new Set(); }
+}
+// 技能白名单校验：成稿中出现、但候选人原始简历/画像/匹配技能里都查不到的技能 → 疑似编造，附提示
+function auditCvSkills(md, cvText, profile, matched) {
+  const white = new Set();
+  for (const s of skillSetOf(cvText)) white.add(s);
+  for (const s of ((profile && profile.skills) || [])) white.add(String(s).toLowerCase());
+  for (const s of (matched || [])) white.add(String(s).toLowerCase());
+  const suspicious = [...skillSetOf(md)].filter(s => !white.has(s));
+  const nl = '\n\n---\n';
+  if (suspicious.length) {
+    return nl + '> ⚠ **自动校验**：以下技能出现在生成稿，但未在你的原始简历中检出，请核实是否属实（AI 可能过度发挥）：**' + suspicious.join('、') + '**。若是「JD 要求↔我的匹配」表里标注为「待补强/不具备」的项，可忽略。';
+  }
+  return nl + '> ✅ **自动校验**：生成稿中的技能均可在你的原始简历中溯源，未发现疑似编造。';
+}
+// 用 DeepSeek 两段式生成「贴合目标 JD 的优化简历」（纯前端可用）：
+//   ① gap 分析（低温 0.2，输出 JSON：该突出什么/怎么重排/怎么改写/缺什么）
+//   ② 按分析改写（低温 0.35，输出 Markdown），第①段失败自动降级为直接改写
+//   ③ 技能白名单校验，标注疑似编造
+async function generateCvWithLLM(job, profile, matched, cvText, model) {
+  const key = localStorage.getItem(LOCAL_DS_KEY) || '';
+  if (!key) throw new Error('未配置 DeepSeek Key');
+  const jd = (job.jd || '').trim();
+  const mdl = model || 'deepseek-chat';
+  const jobBrief = '【目标岗位】\n'
+    + '标题：' + (job.title || '') + ' @ ' + (job.company || '') + '（' + (job.city || '') + '）\n'
+    + '薪资：' + (job.salaryDesc || '') + '\n'
+    + '岗位技能标签：' + ((job.skills || []).join('、') || '（无）') + '\n'
+    + '经验要求：' + (job.experience || '') + ' ｜ 学历要求：' + (job.degree || '') + '\n'
+    + '岗位 JD 正文：\n' + (jd.slice(0, 3000) || '（暂无 JD 正文，仅按标题与技能标签优化）');
+  const matchedBrief = '【候选人与岗位已匹配的技能】\n' + ((matched || []).join('、') || '（无）');
+  const cvBrief = '【候选人原始简历全文】\n' + ((cvText || '').slice(0, 4000));
+
+  // ── 第一段：gap 分析（低温，输出 JSON）──
+  let analysis = null;
+  try {
+    const aSys = '你是资深招聘官兼简历顾问。仔细比对「目标岗位 JD」与「候选人原始简历」，输出结构化分析。\n'
+      + '硬规则：只依据简历真实内容判断，绝不假设候选人具备简历里没有的能力。\n'
+      + '只输出一个 JSON 对象，禁止任何解释或 Markdown 代码块，字段如下：\n'
+      + '{\n'
+      + '  "must_highlight": [最该突出、且候选人真实具备的匹配点，最多6条],\n'
+      + '  "reorder": [应前置的技能/项目关键词，按 JD 重要性排序],\n'
+      + '  "rewrite_hints": [对具体经历条目的改写建议，用 JD 话术但不改变事实，最多6条],\n'
+      + '  "gaps": [JD 要求但候选人简历未体现的能力]\n'
+      + '}';
+    const aRaw = await callDeepSeek(mdl, aSys, jobBrief + '\n\n' + cvBrief + '\n\n' + matchedBrief, { temperature: 0.2, maxTokens: 900 });
+    analysis = parseLooseJson(aRaw);
+  } catch (e) { analysis = null; }
+
+  // ── 第二段：按分析改写（低温，输出 Markdown）──
+  const sys = '你是资深求职简历优化师，擅长根据「目标岗位 JD」把候选人的真实简历改写成高度贴合、ATS 友好的 Markdown 简历（中文）。\n'
+    + '硬规则：\n'
+    + '- 绝对不编造：任何技能、项目、工作经历、量化指标，若不在候选人原始简历中，一律不得出现；缺失项只能以「待补强」标注。\n'
+    + '- 只突出与 JD 真实相关的技术栈与经历，按 JD 匹配度重排专业技能、按相关度重排项目经历。\n'
+    + '- 若提供了「JD 匹配分析」，据其重排与突出，但绝不据其编造事实；分析中的能力缺口只能写成「待补强」。\n'
+    + '- 语言专业自然，不夸大、不空话。\n'
+    + '- 输出纯 Markdown，结构如下（若无某项可省略对应小节，但保留标题层级）：\n'
+    + '# 姓名/意向 · 求职简历\n'
+    + '## 基本信息（姓名/电话/邮箱/微信，仅用原始简历中真实存在的信息）\n'
+    + '## 个人简介（2-4 句，紧扣 JD 要求与真实匹配点）\n'
+    + '## 求职意向（目标岗位/城市/学历/年限，依 JD 与画像）\n'
+    + '## 专业技能（按 JD 匹配度排序，✅已具备 / ➕待补强）\n'
+    + '## 项目 / 工作经历（按 JD 相关度排序，每条保留真实内容、用 JD 关键词重写表述，绝不新增未经历的事）\n'
+    + '## JD 要求 ↔ 我的匹配（表格：要求 / 是否具备 / 说明）\n'
+    + '## 岗位 JD 原文（节选）';
+  let user = jobBrief + '\n\n' + matchedBrief + '\n\n' + cvBrief;
+  if (analysis) {
+    user += '\n\n【JD 匹配分析（据此重排与突出，不得据此编造事实）】\n'
+      + '需突出的真实匹配点：' + ((analysis.must_highlight || []).join('；') || '（无）') + '\n'
+      + '建议前置的关键词：' + ((analysis.reorder || []).join('、') || '（无）') + '\n'
+      + '改写建议：' + ((analysis.rewrite_hints || []).join('；') || '（无）') + '\n'
+      + '能力缺口（只能标注为「待补强」，不得写成已具备）：' + ((analysis.gaps || []).join('、') || '（无）');
+  }
+  const md = await callDeepSeek(mdl, sys, user, { temperature: 0.35, maxTokens: 1600 });
+  return md + auditCvSkills(md, cvText, profile, matched);
+}
+// 用 DeepSeek 为「简历↔岗位」生成一句自然语言匹配理由（纯前端可用）
+// 硬规则：只依据简历与 JD，绝不编造候选人不具备的技能/经历。
+async function llmMatchReason(job, matched, profile, cvText, model) {
+  const jd = (job.jd || '').trim();
+  const sys = '你是资深招聘顾问，负责判断候选人与岗位的匹配度并给出简洁、真实的匹配理由。\n'
+    + '硬规则：\n'
+    + '- 只依据候选人简历与岗位信息，绝不编造候选人不具备的技能或经历。\n'
+    + '- 用 1-2 句话说明为什么匹配：点出关键契合点，并客观指出明显缺口（若有）。\n'
+    + '- 中文、客观、不夸大，40-80 字。只输出理由本身，不要任何前缀或标题。';
+  const user = '【岗位】' + (job.title || '') + ' @ ' + (job.company || '') + '（' + (job.city || '') + '，' + (job.salaryDesc || '') + '）\n'
+    + '岗位技能：' + ((job.skills || []).join('、') || '（无）') + '\n'
+    + '经验/学历要求：' + (job.experience || '') + ' / ' + (job.degree || '') + '\n'
+    + '岗位 JD：\n' + (jd.slice(0, 1500) || '（无 JD 正文，仅按标题与技能标签判断）') + '\n\n'
+    + '【候选人画像】技能：' + ((profile.skills || []).join('、') || '（无）')
+    + ' ｜ 意向：' + (profile.intent || (profile.roles || []).join('/') || '（未识别）')
+    + ' ｜ 城市：' + ((profile.cities || []).join('/') || '不限') + '\n'
+    + '【已命中技能】' + ((matched || []).join('、') || '（无）') + '\n'
+    + '【候选人简历节选】\n' + ((cvText || '').slice(0, 1500));
+  return (await callDeepSeek(model || 'deepseek-chat', sys, user)).trim();
+}
+// 逐条为匹配结果生成 LLM 理由：占位→顺序请求→增量渲染；连续3条失败即停
+async function enrichMatchesWithLLM(matches, top) {
+  const key = localStorage.getItem(LOCAL_DS_KEY) || '';
+  if (!key) { toast('未配置 DeepSeek Key，无法生成 LLM 匹配理由'); return; }
+  const cvText = localStorage.getItem(LOCAL_CV_KEY) || '';
+  const profile = getProfile();
+  const model = ($('#dsModel') && $('#dsModel').value) || 'deepseek-chat';
+  const limit = Math.min(matches.length, top || matches.length);
+  const rerender = () => { $('#matchList').innerHTML = matches.map(x => matchItem(x)).join(''); bindGenButtons(); };
+  for (let i = 0; i < limit; i++) matches[i].llmReason = '⏳ AI 匹配理由生成中…';
+  rerender();
+  let fail = 0;
+  for (let i = 0; i < limit; i++) {
+    const m = matches[i];
+    try {
+      m.llmReason = await llmMatchReason(m.job, m.matched, profile, cvText, model);
+      fail = 0;
+    } catch (e) {
+      m.llmReason = '（AI 理由生成失败：' + (e.message || e) + '）';
+      if (++fail >= 3) {
+        for (let k = i + 1; k < limit; k++) matches[k].llmReason = '';
+        rerender();
+        toast('连续多次失败，已停止生成剩余理由（请检查 Key / 网络）');
+        return;
+      }
+    }
+    rerender();
+    if (i < limit - 1) await new Promise(r => setTimeout(r, 400));
+  }
+  toast('AI 匹配理由已生成');
+}
+// 从模型返回里尽量解析出 JSON（兼容 ```json 代码块 / 裸 JSON / 夹杂文字）
+function extractJson(text) {
+  if (!text) return null;
+  let t = text.trim();
+  const f = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (f) t = f[1].trim();
+  try { return JSON.parse(t); } catch (e) {}
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if (s >= 0 && e > s) { try { return JSON.parse(t.slice(s, e + 1)); } catch (e2) {} }
+  return null;
+}
+// 获取当前候选人画像：优先用 AI 解析结果（bossLocalProfile），否则回退离线关键词解析
+function getProfile() {
+  const cv = localStorage.getItem(LOCAL_CV_KEY) || '';
+  try {
+    const raw = localStorage.getItem(LOCAL_PROFILE_KEY);
+    if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.skills)) { p.raw = p.raw || cv; return p; } }
+  } catch (e) {}
+  return BossRadarLib.extractProfile(cv);
+}
+// 简历解析 agent：用 DeepSeek 从简历文本抽取结构化画像（技能/城市/意向/年限/学历/亮点）
+// 无 Key 或解析失败返回 null，调用方回退离线解析。
+async function parseResumeAgent(cvText) {
+  const key = localStorage.getItem(LOCAL_DS_KEY) || '';
+  if (!key) return null;
+  const model = ($('#dsModel') && $('#dsModel').value) || 'deepseek-chat';
+  const sys = '你是一个严谨的简历解析助手。请从候选人的简历文本中提取结构化信息。\n严格要求：\n- 只提取简历中真实存在的内容，绝不编造、不补全、不臆测。\n- 技能必须是简历里明确写到的技术 / 工具 / 语言；不要把泛化描述当技能。\n- 期望城市取简历中写明的意向城市；求职意向取明确的求职意向 / 目标岗位。\n- 工作年限取简历中可推断的累计经验年数（整数，推断不出给 null）；学历取最高学历。\n- 亮点取 2-4 条简历中最能体现竞争力的项目 / 成果短句。\n- 输出严格为 JSON（不要 markdown 代码块、不要解释），字段：\n{ "skills": string[], "cities": string[], "roles": string[], "intent": string, "experienceYears": number|null, "education": string, "highlights": string[] }';
+  const user = '简历原文：\n' + (cvText || '').slice(0, 4000);
+  const text = await callDeepSeek(model, sys, user);
+  const json = extractJson(text);
+  if (!json || !Array.isArray(json.skills)) throw new Error('解析结果格式异常');
+  json.raw = cvText || '';
+  json.parsedBy = 'agent';
+  return json;
+}
+// 抽取所有「打招呼语」分段，供「复制打招呼语」单独复制
+function extractGreeting(text) {
+  const out = [];
+  const re = /【打招呼语[^】]*】([\s\S]*?)(?=【|$)/g;
+  let mm; while ((mm = re.exec(text))) { const s = mm[1].trim(); if (s) out.push(s); }
+  return out.join('\n\n');
+}
+// 离线模板兜底：无 Key 时也能产出可用的打招呼语 + 回答模板（基于 JD 解析技能 + 画像）
+function generateGreetingOffline(job, profile, matched, style) {
+  profile = profile || {}; matched = matched || [];
+  const title = job.title || '该岗位';
+  const city = job.city || (profile.cities && profile.cities[0]) || '';
+  const skills = (matched.length ? matched : (profile.skills || [])).slice(0, 4);
+  const sk = skills.join('、') || '相关技术';
+  const salary = job.salaryDesc || (job.salaryMin ? (job.salaryMin + '-' + job.salaryMax + 'K') : '面议');
+  const role = (profile.roles && profile.roles[0]) || '研发';
+  const jd = (job.jd || '').trim();
+  const shortG = `您好，对「${title}」很感兴趣，我有${sk.slice(0, Math.min(sk.length, 2)) || sk}经验，期待沟通。`;
+  const stdG = `您好，关注到贵司「${title}」（${city}）岗位，我具备${sk}等能力，与岗位要求契合，希望能进一步了解。`;
+  const note = jd.length < 50 ? '\n（注：该岗位暂无 JD，以上基于标题/技能生成；补全 JD 后更精准）' : '';
+  return [
+    '【打招呼语-简短】', '', shortG, '',
+    '【打招呼语-标准】', '', stdG, '',
+    '【回答模板-期望薪资】', '', `期望薪资参考岗位区间 ${salary}，具体可面议。`, '',
+    '【回答模板-到岗时间】', '', '到岗时间可协商，最快 2 周内可入职。', '',
+    '【回答模板-相关经验】', '', `从事${role}方向，具备${sk}相关项目经验。`, '',
+    '【回答模板-在职状态】', '', '目前在职看机会中，沟通合适可推进流程。', '',
+    '【回答模板-项目/亮点】', '', `近期聚焦${sk}方向，有从 0 到 1 落地经验。`, '',
+    note.trim()
+  ].filter(B => B !== '').join('\n');
+}
+async function fillGreetJobs() {
+  try {
+    const jobs = await getAllJobs();
+    const hasJd = (j) => ((j.jd || '').trim().length > 0);
+    const ordered = [...jobs.filter(hasJd), ...jobs.filter(j => !hasJd(j))];
+    const sel = $('#greetJob');
+    const cur = sel.value;
+    sel.innerHTML = ordered.map(j => `<option value="${esc(j.jobId)}">${esc(j.title)} @ ${esc(j.company || '')} (${esc(j.city || '')})${hasJd(j) ? ' ✓JD' : ' · 无JD'}</option>`).join('');
+    if (cur && ordered.some(j => j.jobId === cur)) sel.value = cur;
+    updateGreetJdPreview();
+  } catch (e) {}
+}
+function updateGreetJdPreview() {
+  const id = $('#greetJob').value;
+  const box = $('#greetJdPreview');
+  if (!id) { box.innerHTML = ''; return; }
+  getAllJobs().then(jobs => {
+    const job = jobs.find(j => j.jobId === id);
+    if (!job) { box.innerHTML = ''; return; }
+    const jd = (job.jd || '').trim();
+    const ok = jd.length > 0;
+    box.innerHTML = `<div style="margin-top:10px; padding:10px 12px; border:1px solid ${ok ? '#bfe3c9' : '#f0d9b5'}; border-radius:8px; background:${ok ? '#f4fbf6' : '#fffaf0'};">
+      <div class="kv">将基于该岗位生成：<b>${esc(job.title)}</b> @ ${esc(job.company || '')} ｜ JD 状态：<span class="${ok ? 'badge' : 'badge gray'}">${ok ? '✓ 已有 JD（' + jd.length + ' 字）' : '⚠ 暂无 JD'}</span></div>
+      ${ok ? '<div class="jd" style="max-height:110px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-size:12.5px;color:#445;">' + esc(jd.slice(0, 400)) + (jd.length > 400 ? ' …（已截断）' : '') + '</div>'
+            : '<div class="kv" style="margin-top:6px;">暂无 JD，生成基于标题/技能；建议补全 JD 后更精准。</div>'}
+    </div>`;
+  });
+}
+$('#greetJob').addEventListener('change', updateGreetJdPreview);
+function renderGreetOut(text, usedLLM, src, job) {
+  const fname = 'boss-' + (job.jobId || 'greet') + '-greeting.txt';
+  const greeting = extractGreeting(text) || text;
+  $('#greetOut').innerHTML = `<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+      <button class="ghost" id="copyGreeting">复制打招呼语</button>
+      <button class="ghost" id="copyGreetAll">复制全部</button>
+      <button class="ghost" id="dlGreet">下载 .txt</button>
+      <span class="kv" style="align-self:center;">${usedLLM ? '已用 LLM 生成' : '离线模板生成'} · 来源：${esc(src)} · ${esc(fname)}</span>
+    </div><pre class="md" id="greetView">${esc(text)}</pre>`;
+  $('#copyGreeting').onclick = () => { navigator.clipboard.writeText(greeting); toast('已复制打招呼语'); };
+  $('#copyGreetAll').onclick = () => { navigator.clipboard.writeText(text); toast('已复制全部'); };
+  $('#dlGreet').onclick = () => { const b = new Blob([text], { type: 'text/plain' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname; a.click(); };
+}
+$('#greetBtn').onclick = async () => {
+  const id = $('#greetJob').value;
+  if (!id) { toast('请先选择岗位'); return; }
+  const model = $('#greetModel').value;
+  const style = $('#greetStyle').value;
+  $('#greetOut').innerHTML = '<div class="kv">生成中…</div>';
+  try {
+    const jobs = await getAllJobs();
+    const job = jobs.find(j => j.jobId === id);
+    if (!job) { $('#greetOut').innerHTML = '<div class="empty">未找到该岗位，请重新导入/采集。</div>'; return; }
+    let cvText = localStorage.getItem(LOCAL_CV_KEY) || '';
+    if (!cvText.trim() && apiBase()) { try { const r = await api('/api/cv'); const d = await r.json(); cvText = d.text || ''; } catch (e) {} }
+    const profile = getProfile();
+    const ctx = MATCH_CTX[id] || {};
+    const matched = ctx.matched || [];
+    const key = localStorage.getItem(LOCAL_DS_KEY) || '';
+    let text = null, usedLLM = false, src = '';
+    if (key) {
+      try {
+        const styleHint = style === '简短' ? '本次以简短版（≤50字）为主，标准版也提供。'
+          : style === '详细' ? '本次以详细版（≤200字）为主，标准版也提供。'
+          : '本次以标准版（≤100字）为主，简短版也提供。';
+        const sys = '你是一位严谨、专业的求职助手，负责为候选人针对 BOSS 直聘岗位撰写「打招呼语」与「筛选问题回答模板」。\n铁律（必须严格遵守）：\n1. 绝对不编造任何信息，绝对不夸大。只能使用候选人简历中真实具备的技能、经历与项目，宁可写得克制也不要虚构。\n2. 打招呼语要专业、自然、不空洞，重点描述自己与【该岗位要求】相关的技术栈——仅从候选人真实技能中选取与 JD 重合的部分来写，并自然带上对应项目/经验佐证。\n3. 若候选人与岗位重叠技能很少，就如实写“对贵司该方向感兴趣，正在深入学习相关技术”，不得硬凑或虚构匹配。\n4. 回答模板针对常见筛选问题（期望薪资、到岗时间、相关经验、在职状态、项目亮点），结合候选人真实情况与岗位 JD 给出可直接发送的话术，不得夸大年限与成果。\n5. 输出纯文本，严格用以下固定标签分段，不要使用 markdown 代码块、不要加额外解释：\n【打招呼语-简短】\n【打招呼语-标准】\n【回答模板-期望薪资】\n【回答模板-到岗时间】\n【回答模板-相关经验】\n【回答模板-在职状态】\n【回答模板-项目/亮点】' + styleHint;
+        const jd = (job.jd || '').trim();
+        const user = `岗位：${job.title || ''} @ ${job.company || ''}（${job.city || ''}）\n岗位薪资：${job.salaryDesc || (job.salaryMin ? job.salaryMin + '-' + job.salaryMax + 'K' : '面议')}\n岗位要求技能：${(job.skills || []).join('、')}\n岗位 JD（节选）：${jd.slice(0, 1200) || '（暂无 JD）'}\n\n候选人真实画像（仅可基于以下内容，不得外推）：\n- 技能：${(profile.skills || []).join('、')}\n- 期望城市：${(profile.cities || []).join('、')}\n- 求职意向：${profile.intent || ''}\n- 工作年限：${profile.experienceYears != null ? profile.experienceYears + ' 年' : '未提供'}\n- 学历：${profile.education || '未提供'}\n- 亮点：${(profile.highlights || []).join('；') || '未提供'}\n- 已匹配技能（与 JD 重合）：${matched.join('、') || '无'}\n- 简历节选：${(cvText || '').slice(0, 1500)}\n\n请严格基于候选人真实画像，生成打招呼语与回答模板。`;
+        text = await callDeepSeek(model, sys, user);
+        usedLLM = true; src = 'DeepSeek';
+      } catch (e) { if (key) toast('DeepSeek 调用失败，已用离线模板兜底：' + e.message); }
+    }
+    if (!text) { text = generateGreetingOffline(job, profile, matched, style); usedLLM = false; src = '离线'; }
+    renderGreetOut(text, usedLLM, src, job);
+  } catch (e) { $('#greetOut').innerHTML = '<div class="empty">生成失败：' + esc(e) + '</div>'; }
+};
+
+// ───────── 岗位数据分析（薪资已归一 K/月，处理 万/年） ─────────
+// 从 salaryDesc 重新解析并归一为「月薪(K)」，解决 K/万、月/年 混淆
+function normalizeSalaryMonthlyK(desc) {
+  if (!desc || typeof desc !== 'string') return null;
+  const m = desc.match(/(\d+(?:\.\d+)?)\s*[-~到]\s*(\d+(?:\.\d+)?)\s*(K|k|千|万|W|w)?/);
+  if (!m) return null;
+  const lo = parseFloat(m[1]), hi = parseFloat(m[2]);
+  const unit = (m[3] || 'K').toLowerCase();
+  const isWan = (unit === '万' || unit === 'w');
+  const annual = /年/.test(desc); // 含「年」视为年薪（如 20-40万/年）
+  let loY = isWan ? lo * 10000 : lo * 1000;
+  let hiY = isWan ? hi * 10000 : hi * 1000;
+  if (annual) { loY /= 12; hiY /= 12; }
+  return { loK: loY / 1000, hiK: hiY / 1000, midK: (loY + hiY) / 2 / 1000, annual, isWan };
+}
+async function runAnalysis() {
+  const jobs = await getAllJobs();
+  const box = $('#analysisOut');
+  if (!jobs.length) { box.innerHTML = '<div class="empty">请先用书签采集或导入岗位，再来分析。</div>'; $('#analysisMeta').textContent = ''; return; }
+  const priced = []; let noSalary = 0;
+  for (const j of jobs) {
+    const s = normalizeSalaryMonthlyK(j.salaryDesc || '');
+    if (!s) { noSalary++; continue; }
+    priced.push({ job: j, loK: s.loK, hiK: s.hiK, midK: s.midK, annual: s.annual, isWan: s.isWan });
+  }
+  if (!priced.length) { box.innerHTML = '<div class="empty">所有岗位都未解析到薪资（多为「面议」），暂无法做薪资分析。可参考技能频次。</div>'; $('#analysisMeta').textContent = '岗位 ' + jobs.length + ' 个'; return; }
+  priced.sort((a, b) => a.midK - b.midK);
+  const n = priced.length;
+  const q = (p) => priced[Math.min(n - 1, Math.floor(p * n))].midK;
+  const p25 = q(0.25), p50 = q(0.5), p75 = q(0.75);
+  const lo = priced.slice(0, Math.floor(n * 0.25));
+  const hi = priced.slice(Math.floor(n * 0.75));
+  const skillCnt = {};
+  for (const j of jobs) for (const s of (j.skills || [])) skillCnt[s] = (skillCnt[s] || 0) + 1;
+  const skillRank = Object.entries(skillCnt).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const rate = (arr, s) => { const c = arr.filter(x => (x.job.skills || []).includes(s)).length; return arr.length ? c / arr.length : 0; };
+  const diff = {};
+  for (const s of new Set([].concat(...lo.map(x => x.job.skills || []), ...hi.map(x => x.job.skills || [])))) diff[s] = rate(hi, s) - rate(lo, s);
+  const diffRank = Object.entries(diff).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const bucket = (arr, key) => { const m = {}; for (const x of arr) { const k = (x.job[key] || '不限'); m[k] = (m[k] || 0) + 1; } return m; };
+  const expLo = bucket(lo, 'experience'), expHi = bucket(hi, 'experience');
+  const degLo = bucket(lo, 'degree'), degHi = bucket(hi, 'degree');
+  const monthsRate = (arr) => { let c = 0, sum = 0; for (const x of arr) { const mm = (x.job.salaryDesc || '').match(/(\d+)\s*薪/); if (mm) { c++; sum += parseInt(mm[1], 10); } } return c ? (sum / c).toFixed(1) : '—'; };
+  const sampleWarn = n < 8 ? '<div class="kv" style="color:#e0a030;">⚠ 样本偏少（' + n + ' 个有薪资），结论仅供参考。</div>' : '';
+  $('#analysisMeta').textContent = '岗位 ' + jobs.length + ' 个 ｜ 含薪资 ' + n + ' 个' + (noSalary ? ' ｜ 面议/无薪资 ' + noSalary : '') + ' ｜ 中位 ' + p50.toFixed(1) + 'K/月（P25 ' + p25.toFixed(1) + ' · P75 ' + p75.toFixed(1) + '）';
+  box.innerHTML = sampleWarn + renderAnalysisCharts({ p25, p50, p75, priced, skillRank, diffRank, expLo, expHi, degLo, degHi, monthsLo: monthsRate(lo), monthsHi: monthsRate(hi), loN: lo.length, hiN: hi.length });
+}
+$('#runAnalysis').onclick = () => runAnalysis();
+
+// 轻量 SVG 柱状图（零依赖）
+function svgBar(items) {
+  if (!items.length) return '<div class="kv">（无数据）</div>';
+  const w = 540, rowH = 22, padL = 132, padR = 54, h = items.length * rowH + 8;
+  const max = Math.max(...items.map(i => Math.abs(i.value)), 1);
+  let bars = '';
+  items.forEach((it, i) => {
+    const y = i * rowH + 5;
+    const v = Math.max(0, it.value);
+    const bw = Math.max(2, v / max * (w - padL - padR));
+    bars += '<text x="6" y="' + (y + 14) + '" font-size="12" fill="#1f2733">' + esc(it.label) + '</text>';
+    bars += '<rect x="' + padL + '" y="' + y + '" width="' + bw + '" height="14" rx="3" fill="' + (it.color || '#3b82f6') + '"/>';
+    bars += '<text x="' + (padL + bw + 6) + '" y="' + (y + 14) + '" font-size="11" fill="#475569">' + (Math.round(it.value * 10) / 10) + (it.suffix || '') + '</text>';
+  });
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" style="max-width:580px;display:block;">' + bars + '</svg>';
+}
+function renderAnalysisCharts(d) {
+  const bins = [0, 0, 0, 0, 0];
+  const edges = [10, 20, 30, 40, 1e9];
+  for (const p of d.priced) { let b = 0; for (let i = 0; i < edges.length; i++) { if (p.midK <= edges[i]) { b = i; break; } } bins[b]++; }
+  const distItems = [['≤10K', bins[0]], ['10-20K', bins[1]], ['20-30K', bins[2]], ['30-40K', bins[3]], ['>40K', bins[4]]].map(x => ({ label: x[0], value: x[1], color: '#3b82f6' }));
+  const skillItems = d.skillRank.map(x => ({ label: x[0], value: x[1], color: '#22c55e' }));
+  const diffItems = d.diffRank.map(x => ({ label: x[0], value: Math.round(x[1] * 100), suffix: '%', color: x[1] >= 0 ? '#22c55e' : '#ef4444' }));
+  const expKeys = [].concat(Object.keys(d.expLo), Object.keys(d.expHi));
+  const uniqKeys = [...new Set(expKeys)];
+  const pct = (m, k, tot) => tot ? Math.round((m[k] || 0) / tot * 100) : 0;
+  const expCmp = uniqKeys.length ? uniqKeys.map(k => '<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>' + esc(k) + '</span><span><b style="color:#3b82f6">' + pct(d.expHi, k, d.hiN) + '%</b> / <span style="color:#94a3b8">' + pct(d.expLo, k, d.loN) + '%</span></span></div>').join('') : '<div class="kv">（无经验标签）</div>';
+  const degHiS = Object.entries(d.degHi).map(x => esc(x[0]) + ' ' + pct(d.degHi, x[0], d.hiN) + '%').join('、') || '—';
+  const degLoS = Object.entries(d.degLo).map(x => esc(x[0]) + ' ' + pct(d.degLo, x[0], d.loN) + '%').join('、') || '—';
+  return ''
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px;">'
+    + '<div><h3 style="font-size:14px;margin:0 0 6px;color:#1f2733;font-weight:600;">薪资分布（K/月，已归一）</h3>' + svgBar(distItems) + '</div>'
+    + '<div><h3 style="font-size:14px;margin:0 0 6px;color:#1f2733;font-weight:600;">技能频次 Top</h3>' + svgBar(skillItems) + '</div>'
+    + '<div><h3 style="font-size:14px;margin:0 0 6px;color:#1f2733;font-weight:600;">拉开薪资差距的技能（高薪档−低薪档 出现率）</h3>' + svgBar(diffItems) + '<div class="kv" style="margin-top:4px;">绿=高薪档更常见，红=低薪档更常见。</div></div>'
+    + '<div><h3 style="font-size:14px;margin:0 0 6px;color:#1f2733;font-weight:600;">经验要求：高薪档 / 低薪档</h3>' + expCmp + '</div>'
+    + '</div>'
+    + '<div style="margin-top:14px;padding:12px 14px;border:1px solid #2c3240;border-radius:10px;background:#141a26;color:#e6edf6;line-height:1.8;">'
+    + '<b style="color:#86efac">高薪档</b>（' + d.hiN + ' 个，中位 ' + d.p75.toFixed(1) + 'K） vs <b style="color:#fca5a5">低薪档</b>（' + d.loN + ' 个，中位 ' + d.p25.toFixed(1) + 'K）<br>'
+    + '· 薪资月数均值：高薪 ' + d.monthsHi + ' 薪 / 低薪 ' + d.monthsLo + ' 薪<br>'
+    + '· 学历：高薪档 ' + degHiS + ' ｜ 低薪档 ' + degLoS
+    + '</div>';
+}
+
+// 初始化
+refreshCrawlStatus();
+loadJobs();
+</script>
+</body>
+</html>

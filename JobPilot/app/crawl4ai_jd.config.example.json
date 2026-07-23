@@ -1,0 +1,13 @@
+{
+  "urls": [
+    "file:///E:/AI_learning_project/career-ops/app/test_jd_local.html"
+  ],
+  "cookies": {
+    "todo": "把浏览器里 zhipin.com 的 cookie 粘到这里，格式 {\"name\": \"value\"}；本地文件离线测试可留空"
+  },
+  "llm": {
+    "provider": "openai/gpt-4o",
+    "api_token": "YOUR_KEY_HERE"
+  },
+  "use_llm": false
+}
